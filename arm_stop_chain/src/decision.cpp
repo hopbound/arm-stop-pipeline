@@ -7,22 +7,22 @@
 #include <chrono>
 #include <memory>
 #include <optional>
+
+#include "arm_stop_chain/busy.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "std_msgs/msg/u_int64.hpp"
-#include "arm_stop_chain/busy.hpp"
 
 class StopDecision : public rclcpp::Node
 {
 public:
-  StopDecision()
-  : Node("stop_decision")
+  StopDecision() : Node("stop_decision")
   {
     const auto period = std::chrono::milliseconds(declare_parameter<int>("period_ms", 100));
     work_ = std::chrono::microseconds(declare_parameter<int>("work_us", 1000));
     pub_ = create_publisher<std_msgs::msg::UInt64>("cmd", rclcpp::QoS(1));
     sub_ = create_subscription<std_msgs::msg::UInt64>(
       "detections", rclcpp::QoS(1),
-      [this](std_msgs::msg::UInt64::ConstSharedPtr in) {latest_ = in->data;});
+      [this](std_msgs::msg::UInt64::ConstSharedPtr in) { latest_ = in->data; });
     timer_ = create_wall_timer(period, [this]() {
       if (!latest_) {
         return;  // nothing new since the last tick: publish nothing

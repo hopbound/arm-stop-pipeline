@@ -4,15 +4,15 @@
 // Camera-like source: a wall timer publishes a sequence number on /frames every period_ms.
 #include <chrono>
 #include <memory>
+
+#include "arm_stop_chain/busy.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "std_msgs/msg/u_int64.hpp"
-#include "arm_stop_chain/busy.hpp"
 
 class Camera : public rclcpp::Node
 {
 public:
-  Camera()
-  : Node("camera")
+  Camera() : Node("camera")
   {
     const auto period = std::chrono::milliseconds(declare_parameter<int>("period_ms", 100));
     work_ = std::chrono::microseconds(declare_parameter<int>("work_us", 500));

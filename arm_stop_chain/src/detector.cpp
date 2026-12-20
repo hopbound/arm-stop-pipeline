@@ -4,21 +4,20 @@
 // Detector stub: on each /frames message, compute, then publish the value on /detections.
 #include <chrono>
 #include <memory>
+
+#include "arm_stop_chain/busy.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "std_msgs/msg/u_int64.hpp"
-#include "arm_stop_chain/busy.hpp"
 
 class Detector : public rclcpp::Node
 {
 public:
-  Detector()
-  : Node("detector")
+  Detector() : Node("detector")
   {
     work_ = std::chrono::microseconds(declare_parameter<int>("work_us", 2000));
     pub_ = create_publisher<std_msgs::msg::UInt64>("detections", rclcpp::QoS(1));
     sub_ = create_subscription<std_msgs::msg::UInt64>(
-      "frames", rclcpp::QoS(1),
-      [this](std_msgs::msg::UInt64::ConstSharedPtr in) {
+      "frames", rclcpp::QoS(1), [this](std_msgs::msg::UInt64::ConstSharedPtr in) {
         arm_stop_chain::busy_for(work_);
         std_msgs::msg::UInt64 out;
         out.data = in->data;

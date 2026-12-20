@@ -6,3 +6,6 @@ ros2_ws/log/
 # traces and results are run outputs, never committed
 results/
 __pycache__/
+
+# private design and output stores (their own repository)
+dev/

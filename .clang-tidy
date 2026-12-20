@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Lei Zhou
+#
+# Main clang-tidy pass of `make check` (docs/CODING_STANDARD.md). Static storage
+# (cppcoreguidelines-avoid-non-const-global-variables) runs as its own pass, filtered by
+# allowlist.txt through tools/check/allowlist.py, so it is excluded here.
+Checks: >-
+  -*,
+  bugprone-*,
+  cert-*,
+  clang-analyzer-*,
+  cppcoreguidelines-*,
+  misc-no-recursion,
+  -cppcoreguidelines-avoid-non-const-global-variables
+WarningsAsErrors: '*'
+HeaderFilterRegex: '^/ws/src/arm-stop-pipeline/'

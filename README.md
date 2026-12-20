@@ -26,6 +26,7 @@ Everything runs in a container (ROS 2 Jazzy on Ubuntu 24.04), as your own uid, t
 make image                           # docker build of docker/Dockerfile
 make build                           # colcon build, outside this repository
 make run DURATION=10                 # the traced chain for 10 s (DURATION=0: until Ctrl-C)
+make check                           # every check of docs/CODING_STANDARD.md
 make format                          # apply clang-format and ruff format
 make shell                           # interactive shell in the container
 ```
@@ -42,6 +43,9 @@ session daemon and launches `arm_stop_chain chain_trace.launch.py`. Its variable
 `decision_period_ms`), `SESSION` (trace session name) and `TRACE_DIR` (default
 `$ARM_STOP_WS/traces`; the trace directory is `TRACE_DIR/SESSION`). The trace is CTF,
 readable with babeltrace2.
+
+`make check` runs the checks of [docs/CODING_STANDARD.md](docs/CODING_STANDARD.md); enable
+the pre-commit hook that runs it with `git config core.hooksPath .githooks`.
 
 The middleware is `rmw_fastrtps_cpp` (set in the image). Kernel events are not recorded: the
 container cannot load LTTng's kernel modules.

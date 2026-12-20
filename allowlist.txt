@@ -1,0 +1,4 @@
+# Objects with static storage that are not const: one line each,
+#   <symbol> <file> <reason>
+# with <file> relative to the repository root. A finding of the static-storage check passes
+# only with a matching line; a line that matches no finding fails the check.

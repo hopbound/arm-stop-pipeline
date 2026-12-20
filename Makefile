@@ -18,13 +18,17 @@ DURATION ?= 0
 export ARM_STOP_WS CAMERA_PERIOD_MS DECISION_PERIOD_MS SESSION TRACE_DIR DURATION
 export ARM_STOP_IMAGE := $(IMAGE)
 
-.PHONY: image build format run shell
+.PHONY: image build check format run shell
 
 image:
 	docker build -t $(IMAGE) docker/
 
 build:
 	docker/run.sh build
+
+# Every check of docs/CODING_STANDARD.md; exit non-zero on any FAIL or NOT RUN.
+check:
+	docker/run.sh check
 
 format:
 	docker/run.sh format

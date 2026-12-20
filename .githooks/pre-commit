@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Lei Zhou
+#
+# Git pre-commit hook: `make check`; any FAIL or NOT RUN refuses the commit.
+# Enabled per clone with: git config core.hooksPath .githooks (local configuration).
+set -euo pipefail
+
+top=$(git rev-parse --show-toplevel)
+if ! make -C "$top" check; then
+  echo "pre-commit: make check failed; commit refused" >&2
+  exit 1
+fi

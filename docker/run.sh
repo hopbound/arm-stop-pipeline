@@ -35,8 +35,8 @@ case "$TASK" in
     ;;
   format)
     mode=rw
-    script="cd $SRC && git ls-files -z -- '*.cpp' '*.hpp' | xargs -0 -r clang-format -i \
-&& git ls-files -z -- '*.py' | xargs -0 -r /opt/checkers/bin/ruff format --no-cache"
+    script="cd $SRC && git ls-files -z -co --exclude-standard -- '*.cpp' '*.hpp' | xargs -0 -r clang-format -i \
+&& git ls-files -z -co --exclude-standard -- '*.py' | xargs -0 -r /opt/checkers/bin/ruff format --no-cache"
     ;;
   run)
     camera=${CAMERA_PERIOD_MS:-100}

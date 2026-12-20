@@ -12,13 +12,18 @@
 #include "rclcpp/rclcpp.hpp"
 #include "std_msgs/msg/u_int64.hpp"
 
+namespace
+{
+constexpr int kDefaultWorkUs = 1000;  // default of the work_us parameter
+}  // namespace
+
 class StopDecision : public rclcpp::Node
 {
 public:
   StopDecision() : Node("stop_decision")
   {
     const auto period = std::chrono::milliseconds(declare_parameter<int>("period_ms", 100));
-    work_ = std::chrono::microseconds(declare_parameter<int>("work_us", 1000));
+    work_ = std::chrono::microseconds(declare_parameter<int>("work_us", kDefaultWorkUs));
     pub_ = create_publisher<std_msgs::msg::UInt64>("cmd", rclcpp::QoS(1));
     sub_ = create_subscription<std_msgs::msg::UInt64>(
       "detections", rclcpp::QoS(1),

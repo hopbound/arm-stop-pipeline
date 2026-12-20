@@ -4,7 +4,8 @@
 
 Each node is its own process (no composition), so the trace's procname tells the
 roles apart. Kernel events are off: the container cannot load lttng-modules.
-The trace is written under ``base_path`` (the run directory), in ``<base_path>/<session>``.
+The trace is written under ``base_path`` (the run directory), in
+``<base_path>/<session>``.
 """
 
 from launch import LaunchDescription

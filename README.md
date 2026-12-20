@@ -20,21 +20,28 @@ decision's subscription only caches the latest detection; its timer consumes it 
 
 ## Build and run
 
+Everything runs in a container (ROS 2 Jazzy on Ubuntu 24.04), as your own uid, through `make`:
+
 ```bash
-docker build -t arm-stop-pipeline:jazzy docker/
-./docker/run.sh                      # interactive shell, this repository at /ws, your uid
-# inside the container:
-cd /ws/ros2_ws
-source /opt/ros/jazzy/setup.bash
-colcon build
-source install/setup.bash
-ros2 run tracetools status          # expect: Tracing enabled
-lttng-sessiond --daemonize
-ros2 launch arm_stop_chain chain_trace.launch.py base_path:=/ws/results/traces
+make image                           # docker build of docker/Dockerfile
+make build                           # colcon build, outside this repository
+make run DURATION=10                 # the traced chain for 10 s (DURATION=0: until Ctrl-C)
+make format                          # apply clang-format and ruff format
+make shell                           # interactive shell in the container
 ```
 
-Launch arguments: `session`, `base_path` (where the trace directory is written),
-`camera_period_ms`, `decision_period_ms`. The trace is CTF, readable with babeltrace2.
+This repository is a set of ROS packages, not a colcon workspace. The container mounts it
+read-only at `/ws/src/arm-stop-pipeline` (`make format` alone mounts it read-write). The
+workspace (`build/`, `install/`, `log/`) and the container's home live outside it, in
+`ARM_STOP_WS` (default `~/.cache/arm-stop-pipeline/ws`), mounted at `/ws`. Nothing is built
+inside the repository.
+
+`make run` checks `ros2 run tracetools status` (expect: Tracing enabled), starts an LTTng
+session daemon and launches `arm_stop_chain chain_trace.launch.py`. Its variables:
+`CAMERA_PERIOD_MS` and `DECISION_PERIOD_MS` (launch arguments `camera_period_ms`,
+`decision_period_ms`), `SESSION` (trace session name) and `TRACE_DIR` (default
+`$ARM_STOP_WS/traces`; the trace directory is `TRACE_DIR/SESSION`). The trace is CTF,
+readable with babeltrace2.
 
 The middleware is `rmw_fastrtps_cpp` (set in the image). Kernel events are not recorded: the
 container cannot load LTTng's kernel modules.

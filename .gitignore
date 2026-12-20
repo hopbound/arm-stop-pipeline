@@ -1,11 +1,5 @@
-# colcon outputs and the container's home
-ros2_ws/build/
-ros2_ws/install/
-ros2_ws/log/
-.home/
-# traces and results are run outputs, never committed
-results/
-__pycache__/
+# Nothing is built inside this tree: the colcon workspace, the container's home and traces
+# live outside it (docker/run.sh, ARM_STOP_WS).
 
 # private design and output stores (their own repository)
 dev/

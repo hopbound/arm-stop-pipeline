@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!--
+SPDX-License-Identifier: Apache-2.0
+Copyright 2026 Lei Zhou
+-->
+<package format="3">
+  <name>arm_stop_chain</name>
+  <version>0.1.0</version>
+  <description>Three-node chain (camera -> detector -> stop decision -> command), traced with ros2_tracing</description>
+  <maintainer email="zlhk100@gmail.com">Lei Zhou</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>tracetools_launch</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

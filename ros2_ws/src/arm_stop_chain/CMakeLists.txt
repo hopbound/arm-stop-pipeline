@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Lei Zhou
+cmake_minimum_required(VERSION 3.8)
+project(arm_stop_chain)
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(std_msgs REQUIRED)
+foreach(n camera detector decision)
+  add_executable(${n}_node src/${n}.cpp)
+  target_include_directories(${n}_node PRIVATE include)
+  target_compile_features(${n}_node PRIVATE cxx_std_17)
+  target_compile_options(${n}_node PRIVATE -Wall -Wextra -Werror -O2)
+  ament_target_dependencies(${n}_node rclcpp std_msgs)
+  install(TARGETS ${n}_node DESTINATION lib/${PROJECT_NAME})
+endforeach()
+install(DIRECTORY launch DESTINATION share/${PROJECT_NAME})
+ament_package()

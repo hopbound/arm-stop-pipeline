@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Lei Zhou
+#
+# ROS 2 Jazzy + ros2_tracing (LTTng userspace) + babeltrace2, for the arm_stop_chain package.
+# The host is Ubuntu 22.04; Jazzy binaries target 24.04, hence the container.
+# Base image pinned by digest (ros:jazzy-ros-base, read 2026-12-20).
+FROM ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ros-jazzy-ros2trace ros-jazzy-tracetools-trace ros-jazzy-tracetools-launch \
+      lttng-tools liblttng-ust-dev python3-lttng \
+      babeltrace2 python3-bt2 \
+      build-essential python3-colcon-common-extensions procps \
+    && rm -rf /var/lib/apt/lists/*
+ENV RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+WORKDIR /ws

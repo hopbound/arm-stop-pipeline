@@ -1,0 +1,8 @@
+# colcon outputs and the container's home
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+.home/
+# traces and results are run outputs, never committed
+results/
+__pycache__/

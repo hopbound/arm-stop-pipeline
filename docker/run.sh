@@ -10,7 +10,7 @@
 # read-write. The colcon workspace (build/, install/, log/) and the container's home live
 # outside the repository, in $ARM_STOP_WS (default ~/.cache/arm-stop-pipeline/ws), mounted
 # at /ws. `run` writes its trace under $TRACE_DIR (default $ARM_STOP_WS/traces), mounted at
-# /traces.
+# /traces. `build` imports deps.repos into the workspace's src/, never into the repository.
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")/.." && pwd)
@@ -27,7 +27,16 @@ case "$TASK" in
     script="exec bash"
     ;;
   build)
-    script="source $ROS && cd /ws && colcon build --base-paths /ws/src \
+    # Of ros2_so_arm only the two packages the arm needs are built; the others are ignored in
+    # the workspace's copy.
+    script="set -e; vcs import /ws/src < $SRC/deps.repos
+for dir in /ws/src/ros2_so_arm/*/; do
+  case \$(basename \"\$dir\") in
+    so_arm101_description | so_arm_utils) ;;
+    *) touch \"\$dir/COLCON_IGNORE\" ;;
+  esac
+done
+source $ROS && cd /ws && colcon build --base-paths /ws/src \
 --cmake-args -DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
     ;;
   check)

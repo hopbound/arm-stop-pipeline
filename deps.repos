@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Lei Zhou
+#
+# Source dependencies, imported by `make build` into $ARM_STOP_WS/src, never into this
+# repository. Of ros2_so_arm only so_arm101_description and so_arm_utils are built.
+repositories:
+  ros2_so_arm:
+    type: git
+    url: https://github.com/ros-physical-ai/ros2_so_arm.git
+    version: e166df9d51f43b24da9b99047c6c51c306bda74f

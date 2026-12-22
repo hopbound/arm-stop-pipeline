@@ -37,6 +37,10 @@ workspace (`build/`, `install/`, `log/`) and the container's home live outside i
 `ARM_STOP_WS` (default `~/.cache/arm-stop-pipeline/ws`), mounted at `/ws`. Nothing is built
 inside the repository.
 
+`make build` also imports the pinned source dependencies of `deps.repos` into the workspace's
+`src/`: the SO-101 arm's description from
+[ros2_so_arm](https://github.com/ros-physical-ai/ros2_so_arm).
+
 `make run` checks `ros2 run tracetools status` (expect: Tracing enabled), starts an LTTng
 session daemon and launches `arm_stop_chain chain_trace.launch.py`. Its variables:
 `CAMERA_PERIOD_MS` and `DECISION_PERIOD_MS` (launch arguments `camera_period_ms`,

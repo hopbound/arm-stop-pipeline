@@ -40,7 +40,9 @@ gz_ros2_control, a second controller manager inside Gazebo.
     <xacro:topic_joint name="gripper_joint" />
   </ros2_control>
 
-  <!-- Position servo per joint: velocity commands bounded by the description's velocity limit. -->
+  <!-- Position servo per joint, by velocity commands. cmd_max stays below the description's
+       velocity limit (10 rad/s): a joint that reaches its negative velocity limit exactly stops
+       following its commands in the physics engine and runs on to its position limit. -->
   <xacro:macro name="gz_joint" params="name">
     <gazebo>
       <plugin
@@ -50,7 +52,7 @@ gz_ros2_control, a second controller manager inside Gazebo.
         <joint_name>${name}</joint_name>
         <topic>/gz_arm/${name}/cmd_pos</topic>
         <use_velocity_commands>true</use_velocity_commands>
-        <cmd_max>10</cmd_max>
+        <cmd_max>5</cmd_max>
       </plugin>
     </gazebo>
   </xacro:macro>

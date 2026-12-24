@@ -26,21 +26,43 @@ def generate_test_description():
     )
 
 
+def teleop_command(*joints):
+    """keyboard_teleop, with its default joints or these."""
+    args = ["ros2", "run", "arm_stop_arm", "keyboard_teleop"]
+    if joints:
+        args += ["--ros-args", "-p", f"joints:=[{','.join(joints)}]"]
+    return args
+
+
 class TestTeleop(unittest.TestCase):
-    def test_keys(self, test_args):
+    def test_1_keys(self, test_args):
+        """+ then - on the first joint: it moves up, then back; the others stay."""
         print(f"## {test_args['hardware']}")
         print(
             arm_case.wait_controllers(
                 "joint_state_broadcaster", "forward_position_controller"
             )
         )
+        self.up_and_back(select="")
+
+    def test_2_joint_order(self):
+        """The node's joints in another order: the selected joint is still the one."""
+        last = str(len(arm_case.ARM_JOINTS))
+        self.up_and_back(last, *reversed(arm_case.ARM_JOINTS))
+
+    def test_3_other_joints(self):
+        """Not the controller's joints: the node ends, and moves nothing."""
+        output = arm_case.command(*teleop_command(*arm_case.ARM_JOINTS[1:]))
+        print(output)
+        self.assertIn("the controller's joints are not this node's", output)
+
+    def up_and_back(self, select, *joints):
         listener = arm_case.Listener(states="/joint_states")
         self.addCleanup(listener.close)
         start = listener.next_positions("states")
-        teleop = arm_case.start(
-            *("ros2", "run", "arm_stop_arm", "keyboard_teleop"), stdin=subprocess.PIPE
-        )
+        teleop = arm_case.start(*teleop_command(*joints), stdin=subprocess.PIPE)
         self.addCleanup(teleop.kill)
+        teleop.stdin.write(select.encode())
 
         for keys, offset in (("+" * KEYS, KEYS * STEP_RAD), ("-" * KEYS, 0.0)):
             teleop.stdin.write(keys.encode())

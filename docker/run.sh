@@ -100,7 +100,10 @@ base_path:=/traces camera_period_ms:=$camera decision_period_ms:=$decision"
     ;;
   teleop)
     # The arm runs in the background with its output in a file; the keys go to the node.
+    # Job control (set -m) because bash otherwise starts a background job with SIGINT ignored,
+    # and the launch would never stop.
     script="source $ROS && source /ws/install/setup.bash
+set -m
 ros2 launch arm_stop_arm arm.launch.py hardware:=$HARDWARE teleop:=true \
   >/ws/home/teleop-launch.log 2>&1 </dev/null &
 arm=\$!

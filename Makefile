@@ -7,7 +7,7 @@
 # `run` variables: CAMERA_PERIOD_MS, DECISION_PERIOD_MS (launch arguments), SESSION,
 # TRACE_DIR (default $(ARM_STOP_WS)/traces), DURATION (seconds; 0 runs until Ctrl-C).
 # `arm` variables: HARDWARE (mock or gazebo), SCRIPT (true: run the scripted trajectory),
-# DURATION. `teleop`: HARDWARE. `arm-test`: TESTS (a pattern of test names; default all).
+# DURATION. `teleop`: HARDWARE. `arm-test` and `core-test`: TESTS (a pattern of test names; default all).
 
 IMAGE ?= arm-stop-pipeline:jazzy
 CORE_IMAGE ?= arm-stop-pipeline-core:jazzy
@@ -26,7 +26,7 @@ export HARDWARE SCRIPT TESTS
 export ARM_STOP_IMAGE := $(IMAGE)
 export ARM_STOP_CORE_IMAGE := $(CORE_IMAGE)
 
-.PHONY: image build check format run arm teleop arm-test core-build core-unit shell core-shell
+.PHONY: image build check check-ros check-core format run arm teleop arm-test core-test core-build core-unit shell core-shell
 
 image:
 	docker build -t $(IMAGE) docker/
@@ -36,8 +36,15 @@ build:
 	docker/run.sh build
 
 # Every check of docs/CODING_STANDARD.md; exit non-zero on any FAIL or NOT RUN.
+# The firmware's checks run in its own container, at the same time.
 check:
+	+$(MAKE) --no-print-directory -k -j2 --output-sync=target check-ros check-core
+
+check-ros:
 	docker/run.sh check
+
+check-core:
+	docker/run.sh core-check
 
 format:
 	docker/run.sh format
@@ -60,6 +67,11 @@ arm-test:
 # The safety core's firmware, for its QEMU board.
 core-build:
 	docker/run.sh core-build
+
+# The safety core on QEMU with the Agent, its ROS 2 nodes and the arm on mock hardware. Needs
+# `make build` and `make core-build`.
+core-test:
+	docker/run.sh core-test
 
 # The safety core's decisions, tested on the host.
 core-unit:

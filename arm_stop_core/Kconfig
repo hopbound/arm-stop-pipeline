@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Lei Zhou
+
+mainmenu "Safety core"
+
+config CORE_HB_TIMEOUT_MS
+	int "Age of the last heartbeat that requests a stop (ms)"
+	default 60
+
+config CORE_CUT_TIMEOUT_MS
+	int "Time from the stop request to the power cut without an ack (ms)"
+	default 500
+	help
+	  Longer than a good stop takes: the main computer confirms standstill over ten messages of
+	  a 50 Hz topic, after it has switched the controllers. After a failed stop the arm can move
+	  for this long before power is removed.
+
+config CORE_LOG_LINES
+	int "Lines the event ring holds"
+	range 4 1024
+	default 64
+
+config CORE_TEST_BLOCK_T1
+	bool "Test build: the watchdog thread hangs once"
+
+config CORE_TEST_LOG_BURST
+	bool "Test build: bursts of events larger than the ring"
+
+source "Kconfig.zephyr"

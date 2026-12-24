@@ -6,7 +6,7 @@ Reads clang-tidy output on standard input. A finding of the named check whose
 symbol and file (relative to the repository root) match an allowlist line
 ``<symbol> <file> <reason>`` passes; any other finding fails, and an allowlist line
 that matches no finding fails (stale entry). Blank lines and lines starting with
-``#`` are comments.
+``#`` are comments. Lines of the safety core are core_storage.py's.
 
 Usage: clang-tidy ... | python3 tools/check/allowlist.py <root> <allowlist> <check name>
 """
@@ -18,11 +18,12 @@ import sys
 from pathlib import Path
 
 FIELDS = 3  # symbol, file, reason
+CORE = "arm_stop_core/"
 
 
-def read_allowlist(path: Path) -> tuple[set[tuple[str, str]], list[str]]:
-    """The (symbol, file) entries of the allowlist, and errors of malformed lines."""
-    entries: set[tuple[str, str]] = set()
+def read_reasons(path: Path) -> tuple[dict[tuple[str, str], str], list[str]]:
+    """{(symbol, file): reason} of the allowlist, and errors of malformed lines."""
+    entries: dict[tuple[str, str], str] = {}
     errors = []
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         text = line.strip()
@@ -32,7 +33,7 @@ def read_allowlist(path: Path) -> tuple[set[tuple[str, str]], list[str]]:
         if len(parts) < FIELDS:
             errors.append(f"{path}:{number}: needs <symbol> <file> <reason>")
             continue
-        entries.add((parts[0], parts[1]))
+        entries[(parts[0], parts[1])] = parts[2]
     return entries, errors
 
 
@@ -59,7 +60,8 @@ def read_findings(text: str, root: Path, check: str) -> set[tuple[str, str, str]
 def main(argv: list[str]) -> int:
     """Compare findings and allowlist; return 0 when every finding and entry match."""
     root, allowlist, check = Path(argv[1]).resolve(), Path(argv[2]), argv[3]
-    entries, errors = read_allowlist(allowlist)
+    reasons, errors = read_reasons(allowlist)
+    entries = {key for key in reasons if not key[1].startswith(CORE)}
     findings = read_findings(sys.stdin.read(), root, check)
     matched = set()
     for symbol, file, where in sorted(findings):

@@ -4,7 +4,8 @@
 #
 # Run one task of this repository in the container, as your own uid (no root needed).
 #
-#   docker/run.sh [shell|build|check|format|run|arm|teleop|arm-test|core-build|core-unit|core-shell]
+#   docker/run.sh [shell|build|check|core-check|format|run|arm|teleop|arm-test|
+#                  core-test|core-build|core-unit|core-shell]
 #                                                (the Makefile calls it; default: shell)
 #
 # The repository is mounted read-only at /ws/src/arm-stop-pipeline; `format` alone mounts it
@@ -51,9 +52,13 @@ source $ROS && cd /ws && colcon build --base-paths /ws/src \
   check)
     script="exec $SRC/tools/check/check.sh"
     ;;
+  core-check)
+    IMAGE=$CORE_IMAGE
+    script="exec $SRC/tools/check/core.sh"
+    ;;
   format)
     mode=rw
-    script="cd $SRC && git ls-files -z -co --exclude-standard -- '*.cpp' '*.hpp' | xargs -0 -r clang-format -i \
+    script="cd $SRC && git ls-files -z -co --exclude-standard -- '*.cpp' '*.hpp' '*.c' '*.h' | xargs -0 -r clang-format -i \
 && git ls-files -z -co --exclude-standard -- '*.py' | xargs -0 -r /opt/checkers/bin/ruff format --no-cache"
     ;;
   run)
@@ -126,9 +131,21 @@ exit \$status"
   --ctest-args -j5 -R '$tests' \
 ; colcon test-result --test-result-base build/arm_stop_arm --verbose"
     ;;
+  core-test)
+    tests=${TESTS:-.}
+    if [[ ! $tests =~ ^[A-Za-z0-9_.|]+$ ]]; then
+      echo "run.sh: TESTS is a pattern of test names, got '$tests'" >&2
+      exit 2
+    fi
+    script="source $ROS && source /ws/install/setup.bash && cd /ws \
+&& colcon test --packages-select arm_stop_safety --event-handlers console_direct+ \
+  --ctest-args -j4 -R '$tests' \
+; colcon test-result --test-result-base build/arm_stop_safety --verbose"
+    ;;
   core-build)
     IMAGE=$CORE_IMAGE
-    script="$SRC/arm_stop_core/build.sh sources && $SRC/arm_stop_core/build.sh firmware"
+    # The test builds first: what stays in the build folder is the firmware itself.
+    script="b=$SRC/arm_stop_core/build.sh; \$b sources && \$b test-firmware && \$b firmware"
     ;;
   core-unit)
     IMAGE=$CORE_IMAGE
@@ -139,7 +156,7 @@ exit \$status"
     script="exec bash"
     ;;
   *)
-    echo "usage: docker/run.sh [shell|build|check|format|run|arm|teleop|arm-test|core-build|core-unit|core-shell]" >&2
+    echo "usage: docker/run.sh [shell|build|check|core-check|format|run|arm|teleop|arm-test|core-test|core-build|core-unit|core-shell]" >&2
     exit 2
     ;;
 esac

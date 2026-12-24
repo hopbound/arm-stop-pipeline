@@ -2,3 +2,27 @@
 #   <symbol> <file> <reason>
 # with <file> relative to the repository root. A finding of the static-storage check passes
 # only with a matching line; a line that matches no finding fails the check.
+#
+# For the safety core (arm_stop_core/) the reason starts with the object's owner: T1 to T4 for a
+# thread (arm_stop_core/README.md), ISR for an interrupt handler, shared for what a lock or the
+# kernel guards.
+logic arm_stop_core/src/main.c T1: the state machine
+boot_record arm_stop_core/src/main.c T1: written once at boot, before any thread runs; kept over a reset
+t1 arm_stop_core/src/main.c T1: its thread record
+t1_stack arm_stop_core/src/main.c T1: its stack
+t1_timer arm_stop_core/src/main.c T1: its period; the kernel's timer interrupt expires it
+t2 arm_stop_core/src/main.c T2: its thread record
+t2_stack arm_stop_core/src/main.c T2: its stack
+t3 arm_stop_core/src/main.c T3: its thread record
+t3_stack arm_stop_core/src/main.c T3: its stack
+t4 arm_stop_core/src/main.c T4: its thread record
+t4_stack arm_stop_core/src/main.c T4: its stack
+ros arm_stop_core/src/ros.c T2: the micro-ROS session and its entities
+default_params arm_stop_core/src/ros.c T2: the serial transport's port, from the module's header
+shared arm_stop_core/src/shared.c shared: the heartbeat, ack, session and rearm records and the state, behind its spinlock
+ring arm_stop_core/src/log.c shared: the event log's ring, behind its spinlock
+ring_filled arm_stop_core/src/log.c shared: kernel semaphore that wakes T4
+requests arm_stop_core/src/clock.c shared: kernel queue of received lines, from the interrupt handler to T3
+_k_fifo_buf_requests arm_stop_core/src/clock.c shared: that queue's storage
+clock_port arm_stop_core/src/clock.c ISR: the line being received on the clock port
+operator_port arm_stop_core/src/clock.c ISR: the line being received on the operator port

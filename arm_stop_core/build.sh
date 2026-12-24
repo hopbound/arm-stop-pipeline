@@ -5,8 +5,9 @@
 # Builds the safety core, inside its container (`make core-build` -> docker/run.sh core-build).
 #
 #   build.sh sources            fetch the pinned sources of west.yml, prepare the micro-ROS module
-#   build.sh firmware [NAME [CMAKE_ARG...]]
-#                               build the firmware into $CORE_WS/build/NAME (default: core)
+#   build.sh firmware           build the firmware: $CORE_WS/firmware/core.elf
+#   build.sh test-firmware      the two test builds (a log ring that overflows, a watchdog thread
+#                               that hangs): $CORE_WS/firmware/{log-burst,block-t1}.elf
 #   build.sh unit               build and run the stop_logic tests on native_sim, with UBSan
 #
 # Everything is written to $CORE_WS (/ws/core), outside the repository.
@@ -56,13 +57,22 @@ sources() {
   printf '%s' "$stamp" >"$CORE_WS/sources.stamp"
 }
 
-firmware() {
-  local name=${1:-core}
-  shift || true
+# build NAME [CMAKE_ARG...]. Every build uses the same folder: the micro-ROS library is compiled
+# with paths into it, and is built again when they change.
+build() {
+  local name=$1
+  shift
   cd "$CORE_WS"
   # From scratch: a changed configuration file is otherwise not always seen.
-  west build -p always -b "$BOARD" -d "build/$name" "$APP" -- -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+  west build -p always -b "$BOARD" -d build/core "$APP" -- -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
     "-DZEPHYR_EXTRA_MODULES=$MICROROS" "$@"
+  mkdir -p firmware
+  cp build/core/zephyr/zephyr.elf "firmware/$name.elf"
+}
+
+test_firmware() {
+  build log-burst -DCONFIG_CORE_LOG_LINES=4 -DCONFIG_CORE_TEST_LOG_BURST=y
+  build block-t1 -DCONFIG_CORE_TEST_BLOCK_T1=y
 }
 
 unit() {
@@ -73,13 +83,11 @@ unit() {
 
 case "${1:-}" in
   sources) sources ;;
-  firmware)
-    shift
-    firmware "$@"
-    ;;
+  firmware) build core ;;
+  test-firmware) test_firmware ;;
   unit) unit ;;
   *)
-    echo "usage: build.sh sources | firmware [NAME [CMAKE_ARG...]] | unit" >&2
+    echo "usage: build.sh sources | firmware | test-firmware | unit" >&2
     exit 2
     ;;
 esac

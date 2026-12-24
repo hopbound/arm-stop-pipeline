@@ -1,0 +1,27 @@
+/*
+ * SPDX-License-Identifier: Apache-2.0
+ * Copyright 2026 Lei Zhou
+ *
+ * UART0 event log, UART1 clock port, UART2 micro-ROS, UART3 power line, UART4 operator port.
+ */
+/ {
+	aliases {
+		event-log-uart = &uart0;
+		clock-uart = &uart1;
+		microros-uart = &uart2;
+		power-uart = &uart3;
+		operator-uart = &uart4;
+	};
+};
+
+&uart2 {
+	status = "okay";
+};
+
+&uart3 {
+	status = "okay";
+};
+
+&uart4 {
+	status = "okay";
+};

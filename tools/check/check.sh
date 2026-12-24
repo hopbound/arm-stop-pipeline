@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Lei Zhou
 #
-# Every check of docs/CODING_STANDARD.md, in order. Runs inside the container
+# The checks of docs/CODING_STANDARD.md, in order, but for those of the safety core's firmware
+# (core.sh). Runs inside the container
 # (`make check` -> docker/run.sh check), with the repository read-only at the current
 # directory and the colcon workspace at /ws.
 #
@@ -29,42 +30,18 @@ files() {
 mapfile -d '' ALL < <(files)
 mapfile -d '' CXX < <(files '*.cpp' '*.hpp')
 mapfile -d '' CXX_SRC < <(files '*.cpp')
+mapfile -d '' C < <(files '*.c' '*.h')
+mapfile -d '' C_SRC < <(files 'arm_stop_core/src/*.c')
 mapfile -d '' PY < <(files '*.py')
 mapfile -d '' SH < <(files '*.sh' '.githooks/*')
 
 # Half the processors, for the checks that work file by file.
 JOBS=$((($(nproc) + 1) / 2))
-OUT=$(mktemp -d)
-trap 'rm -rf "$OUT"' EXIT
-
-status=0
-
-# have <check> <tool>...: true when every tool is found; otherwise prints NOT RUN.
-have() {
-  local name=$1 tool
-  shift
-  for tool in "$@"; do
-    if ! command -v "$tool" >/dev/null 2>&1; then
-      echo "$name: NOT RUN $tool"
-      status=1
-      return 1
-    fi
-  done
-}
-
-# report <check> <exit status> <output>
-report() {
-  if [[ $2 -eq 0 ]]; then
-    echo "$1: PASS"
-  else
-    printf '%s\n' "$3"
-    echo "$1: FAIL"
-    status=1
-  fi
-}
+# shellcheck source=/dev/null
+source tools/check/lib.sh
 
 check_format() {
-  clang-format --dry-run -Werror "${CXX[@]}" && "$RUFF" format --check --no-cache "${PY[@]}"
+  clang-format --dry-run -Werror "${CXX[@]}" "${C[@]}" && "$RUFF" format --check --no-cache "${PY[@]}"
 }
 
 # -Wall -Wextra -Werror are set per target in each package's CMakeLists.txt.
@@ -116,6 +93,9 @@ check_static_analysis() {
   tidy analysis || rc=1
   cppcheck --error-exitcode=1 --enable=warning,style,performance --std=c++17 \
     --language=c++ --quiet "${inc[@]}" "${CXX_SRC[@]}" || rc=1
+  # The core's C; clang-tidy reads it in the core's container (core.sh).
+  cppcheck --error-exitcode=1 --enable=warning,style,performance --std=c11 --quiet \
+    --inline-suppr -Iarm_stop_core/src "${C_SRC[@]}" || rc=1
   return "$rc"
 }
 
@@ -162,33 +142,18 @@ check_secrets() {
   return "$rc"
 }
 
-# start <check>: runs it in the background, its output and exit status in $OUT.
-STARTED=()
-start() {
-  STARTED+=("$1")
-  {
-    case "$1" in
-      format) check_format ;;
-      static-analysis) check_static_analysis ;;
-      static-storage) check_static_storage ;;
-      forbidden-calls) check_forbidden_calls ;;
-      python) check_python ;;
-      shell) check_shell ;;
-      suppressions) check_suppressions ;;
-      secrets) check_secrets ;;
-      *) false ;;
-    esac >"$OUT/$1.out" 2>&1
-    echo "$?" >"$OUT/$1.rc"
-  } &
-}
-
-# finish: reports every started check, in the order started. A check with no status failed.
-finish() {
-  local name
-  wait
-  for name in "${STARTED[@]}"; do
-    report "$name" "$(cat "$OUT/$name.rc" 2>/dev/null || echo 1)" "$(cat "$OUT/$name.out")"
-  done
+run_check() {
+  case "$1" in
+    format) check_format ;;
+    static-analysis) check_static_analysis ;;
+    static-storage) check_static_storage ;;
+    forbidden-calls) check_forbidden_calls ;;
+    python) check_python ;;
+    shell) check_shell ;;
+    suppressions) check_suppressions ;;
+    secrets) check_secrets ;;
+    *) false ;;
+  esac
 }
 
 if have warnings colcon; then
@@ -205,9 +170,4 @@ have suppressions python3 && start suppressions
 have secrets "$SECRETS" && start secrets
 finish
 
-if [[ $status -eq 0 ]]; then
-  echo "check: PASS"
-else
-  echo "check: FAIL"
-fi
-exit "$status"
+verdict check

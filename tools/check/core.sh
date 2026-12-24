@@ -56,8 +56,10 @@ check_unit() {
   "$APP/build.sh" unit
 }
 
+# Not position-independent: where the kernel randomises 32 bits, a position-independent program can
+# land in the range that this ASan's allocator needs, and crashes at its start.
 check_fuzz() {
-  clang-16 -g -O1 -std=c11 -Wall -Wextra -Werror -fsanitize=fuzzer,address,undefined \
+  clang-16 -g -O1 -std=c11 -fno-pie -no-pie -Wall -Wextra -Werror -fsanitize=fuzzer,address,undefined \
     -fno-sanitize-recover=all -I"$APP/src" "$APP/tests/fuzz/fuzz_line_parser.c" \
     "$APP/src/line_parser.c" -o "$OUT/fuzz" &&
     mkdir "$OUT/corpus" && printf 'P 0' >"$OUT/corpus/clock" &&

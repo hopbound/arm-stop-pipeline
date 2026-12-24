@@ -54,7 +54,7 @@ pre-commit hook (`git config core.hooksPath .githooks`) and runs in CI
 | `suppressions` | `tools/check/suppressions.py` | every suppression cites a ledger ID; every ledger ID is cited; no placeholder marker | a `// NOLINT` with no ID; a ledger ID cited by no code; `return 0;` with a to-do note |
 | `secrets` | `detect-secrets-hook` (detect-secrets) | no finding | a dummy key |
 | `core-warnings` | the firmware's build with the flags above, on `arm_stop_core/src/` only | no warning | an implicit `int` to `uint8_t` |
-| `core-hardening` | the firmware's configuration | stack canaries and the MPU stack guard on | `CONFIG_STACK_CANARIES=n` |
+| `core-hardening` | the firmware's configuration | stack canaries and the MPU stack guard on | `CONFIG_HW_STACK_PROTECTION=n` |
 | `core-static-analysis` | `clang-tidy` on `arm_stop_core/src/` (`arm_stop_core/.clang-tidy`: `bugprone-*`, `cert-*`, `clang-analyzer-*`, `misc-no-recursion`) with the firmware's compile database | no finding | a null dereference; a function that calls itself |
 | `core-static-storage` | `readelf` on the component's object files, `tools/check/core_storage.py` | every writable object has an `allowlist.txt` line that names its owner; every line matches an object | a file-scope `static int` not allowlisted; a stale line |
 | `core-forbidden-calls` | `nm -u` on the component's object files | no `strcpy`, `sprintf`, `malloc`, `free`, `k_malloc`, `k_free` | a `k_malloc` call |

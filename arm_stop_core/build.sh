@@ -78,7 +78,8 @@ test_firmware() {
 unit() {
   cd "$CORE_WS"
   west build -p always -b native_sim -d build/unit "$APP/tests/stop_logic"
-  build/unit/zephyr/zephyr.exe
+  # Zephyr builds with -fsanitize-recover: without this a finding is printed and the run passes.
+  UBSAN_OPTIONS=halt_on_error=1 build/unit/zephyr/zephyr.exe
 }
 
 case "${1:-}" in

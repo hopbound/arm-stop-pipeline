@@ -57,7 +57,7 @@ inside the repository.
 [ros2_so_arm](https://github.com/ros-physical-ai/ros2_so_arm), and the
 [micro-ROS Agent](https://github.com/micro-ROS/micro-ROS-Agent) with its messages. The firmware's
 sources are pinned in `arm_stop_core/west.yml`; the first `make core-build` or `make check`
-fetches them. The firmware's image is large: it is built on the Zephyr project's own.
+fetches them.
 
 `make run` checks `ros2 run tracetools status` (expect: Tracing enabled), starts an LTTng
 session daemon and launches `arm_stop_chain chain_trace.launch.py`. Its variables:

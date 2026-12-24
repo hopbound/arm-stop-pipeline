@@ -28,9 +28,10 @@ export ARM_STOP_CORE_IMAGE := $(CORE_IMAGE)
 
 .PHONY: image build check check-ros check-core format run arm teleop arm-test core-test core-build core-unit shell core-shell
 
+# The core's image first: the other takes QEMU from it.
 image:
-	docker build -t $(IMAGE) docker/
 	docker build -t $(CORE_IMAGE) docker/core/
+	docker build --build-arg CORE_IMAGE=$(CORE_IMAGE) -t $(IMAGE) docker/
 
 build:
 	docker/run.sh build

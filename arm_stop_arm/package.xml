@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<!--
+SPDX-License-Identifier: Apache-2.0
+Copyright 2026 Lei Zhou
+-->
+<package format="3">
+  <name>arm_stop_arm</name>
+  <version>0.1.0</version>
+  <description>Simulated SO-101 arm behind ros2_control: mock hardware or Gazebo, a scripted trajectory and keyboard teleoperation</description>
+  <maintainer email="zlhk100@gmail.com">Lei Zhou</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>control_msgs</depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_action</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>trajectory_msgs</depend>
+  <exec_depend>controller_manager</exec_depend>
+  <exec_depend>joint_state_topic_hardware_interface</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>nav2_common</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>ros2_controllers</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>so_arm101_description</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <test_depend>launch_testing_ament_cmake</test_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

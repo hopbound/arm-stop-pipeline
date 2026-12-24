@@ -10,6 +10,7 @@ Copyright 2026 Lei Zhou
 | Component | Driver | Languages | Check target |
 |---|---|---|---|
 | `arm_stop_chain` (ROS 2 nodes, launch files) | performance | C++17, Python (launch files, `tools/`) | `make check` |
+| `arm_stop_arm` (ROS 2 nodes, robot description, launch files) | performance | C++17, Python (launch files, tests) | `make check` |
 
 The stop path becomes a safety-driven component when it moves to a microcontroller; it then gets
 its own top-level folder and its own profile line.

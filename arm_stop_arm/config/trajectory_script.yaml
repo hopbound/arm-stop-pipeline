@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Lei Zhou
+#
+# Waypoints of trajectory_script: one row per waypoint, one column per joint (rad).
+trajectory_script:
+  ros__parameters:
+    use_sim_time: false
+    joints:
+      - shoulder_pan_joint
+      - shoulder_lift_joint
+      - elbow_flex_joint
+      - wrist_flex_joint
+      - wrist_roll_joint
+    waypoints: [
+       0.5, -0.3,  0.3,  0.3,  0.5,
+      -0.5, -0.6,  0.6, -0.3, -0.5,
+       0.3,  0.2, -0.2, -0.5,  1.0,
+      -0.3, -0.2,  0.4,  0.2, -1.0,
+       0.2, -0.4,  0.5,  0.1,  0.3]
+    segment_s: 1.0
+    runs: 1
+    per_waypoint: false
+    tolerance: 0.02

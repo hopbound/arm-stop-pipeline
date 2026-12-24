@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Lei Zhou
+#
+# ros_gz_bridge for hardware:=gazebo: joint states out of Gazebo, one command topic per joint
+# into it. No /clock: every node runs on wall time.
+- ros_topic_name: /gz_arm/sim_joint_states
+  gz_topic_name: /gz_arm/joint_states
+  ros_type_name: sensor_msgs/msg/JointState
+  gz_type_name: gz.msgs.Model
+  direction: GZ_TO_ROS
+- ros_topic_name: /gz_arm/shoulder_pan_joint/cmd_pos
+  gz_topic_name: /gz_arm/shoulder_pan_joint/cmd_pos
+  ros_type_name: std_msgs/msg/Float64
+  gz_type_name: gz.msgs.Double
+  direction: ROS_TO_GZ
+  subscriber_queue: 100
+  publisher_queue: 100
+- ros_topic_name: /gz_arm/shoulder_lift_joint/cmd_pos
+  gz_topic_name: /gz_arm/shoulder_lift_joint/cmd_pos
+  ros_type_name: std_msgs/msg/Float64
+  gz_type_name: gz.msgs.Double
+  direction: ROS_TO_GZ
+  subscriber_queue: 100
+  publisher_queue: 100
+- ros_topic_name: /gz_arm/elbow_flex_joint/cmd_pos
+  gz_topic_name: /gz_arm/elbow_flex_joint/cmd_pos
+  ros_type_name: std_msgs/msg/Float64
+  gz_type_name: gz.msgs.Double
+  direction: ROS_TO_GZ
+  subscriber_queue: 100
+  publisher_queue: 100
+- ros_topic_name: /gz_arm/wrist_flex_joint/cmd_pos
+  gz_topic_name: /gz_arm/wrist_flex_joint/cmd_pos
+  ros_type_name: std_msgs/msg/Float64
+  gz_type_name: gz.msgs.Double
+  direction: ROS_TO_GZ
+  subscriber_queue: 100
+  publisher_queue: 100
+- ros_topic_name: /gz_arm/wrist_roll_joint/cmd_pos
+  gz_topic_name: /gz_arm/wrist_roll_joint/cmd_pos
+  ros_type_name: std_msgs/msg/Float64
+  gz_type_name: gz.msgs.Double
+  direction: ROS_TO_GZ
+  subscriber_queue: 100
+  publisher_queue: 100
+- ros_topic_name: /gz_arm/gripper_joint/cmd_pos
+  gz_topic_name: /gz_arm/gripper_joint/cmd_pos
+  ros_type_name: std_msgs/msg/Float64
+  gz_type_name: gz.msgs.Double
+  direction: ROS_TO_GZ
+  subscriber_queue: 100
+  publisher_queue: 100

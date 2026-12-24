@@ -1,0 +1,72 @@
+<?xml version="1.0" ?>
+<!--
+SPDX-License-Identifier: Apache-2.0
+Copyright 2026 Lei Zhou
+
+The SO-101 arm for hardware:=gazebo. The arm itself is so_arm101_description's macro, unmodified.
+ros2_control talks to Gazebo over topics, so the controllers run in controller_manager and never
+inside the simulator. The description's own top-level xacro is not used: it always loads
+gz_ros2_control, a second controller manager inside Gazebo.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="so_arm101">
+  <xacro:include filename="$(find so_arm101_description)/urdf/so_arm101_macro.xacro" />
+  <link name="world" />
+  <xacro:so_arm101 prefix="" />
+
+  <!-- Same joints and interfaces as so_arm101_description's ros2_control block. The command's
+       initial value keeps an unclaimed joint's command a number: without it the topic plugin
+       publishes NaN until a controller writes. -->
+  <xacro:macro name="topic_joint" params="name">
+    <joint name="${name}">
+      <command_interface name="position">
+        <param name="initial_value">0.0</param>
+      </command_interface>
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+    </joint>
+  </xacro:macro>
+
+  <ros2_control name="SO_ARM101" type="system">
+    <hardware>
+      <plugin>joint_state_topic_hardware_interface/JointStateTopicSystem</plugin>
+      <param name="joint_commands_topic">/gz_arm/joint_commands</param>
+      <param name="joint_states_topic">/gz_arm/joint_states</param>
+    </hardware>
+    <xacro:topic_joint name="shoulder_pan_joint" />
+    <xacro:topic_joint name="shoulder_lift_joint" />
+    <xacro:topic_joint name="elbow_flex_joint" />
+    <xacro:topic_joint name="wrist_flex_joint" />
+    <xacro:topic_joint name="wrist_roll_joint" />
+    <xacro:topic_joint name="gripper_joint" />
+  </ros2_control>
+
+  <!-- Position servo per joint: velocity commands bounded by the description's velocity limit. -->
+  <xacro:macro name="gz_joint" params="name">
+    <gazebo>
+      <plugin
+        filename="gz-sim-joint-position-controller-system"
+        name="gz::sim::systems::JointPositionController"
+      >
+        <joint_name>${name}</joint_name>
+        <topic>/gz_arm/${name}/cmd_pos</topic>
+        <use_velocity_commands>true</use_velocity_commands>
+        <cmd_max>10</cmd_max>
+      </plugin>
+    </gazebo>
+  </xacro:macro>
+  <xacro:gz_joint name="shoulder_pan_joint" />
+  <xacro:gz_joint name="shoulder_lift_joint" />
+  <xacro:gz_joint name="elbow_flex_joint" />
+  <xacro:gz_joint name="wrist_flex_joint" />
+  <xacro:gz_joint name="wrist_roll_joint" />
+  <xacro:gz_joint name="gripper_joint" />
+
+  <gazebo>
+    <plugin
+      filename="gz-sim-joint-state-publisher-system"
+      name="gz::sim::systems::JointStatePublisher"
+    >
+      <topic>/gz_arm/joint_states</topic>
+    </plugin>
+  </gazebo>
+</robot>

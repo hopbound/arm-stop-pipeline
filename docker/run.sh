@@ -4,7 +4,8 @@
 #
 # Run one task of this repository in the container, as your own uid (no root needed).
 #
-#   docker/run.sh [shell|build|check|format|run]      (the Makefile calls it; default: shell)
+#   docker/run.sh [shell|build|check|format|run|arm|teleop|arm-test]
+#                                                (the Makefile calls it; default: shell)
 #
 # The repository is mounted read-only at /ws/src/arm-stop-pipeline; `format` alone mounts it
 # read-write. The colcon workspace (build/, install/, log/) and the container's home live
@@ -19,6 +20,12 @@ IMAGE=${ARM_STOP_IMAGE:-arm-stop-pipeline:jazzy}
 WS=${ARM_STOP_WS:-$HOME/.cache/arm-stop-pipeline/ws}
 SRC=/ws/src/arm-stop-pipeline
 ROS=/opt/ros/jazzy/setup.bash
+HARDWARE=${HARDWARE:-mock}
+
+if [[ ! $HARDWARE =~ ^(mock|gazebo)$ ]]; then
+  echo "run.sh: HARDWARE is mock or gazebo, got '$HARDWARE'" >&2
+  exit 2
+fi
 
 mode=ro
 extra=()
@@ -75,8 +82,47 @@ base_path:=/traces camera_period_ms:=$camera decision_period_ms:=$decision"
     script="source $ROS && source /ws/install/setup.bash && lttng-sessiond --daemonize \
 && ros2 run tracetools status && $launch"
     ;;
+  arm)
+    duration=${DURATION:-0}
+    if [[ ! $duration =~ ^[0-9]+$ ]]; then
+      echo "run.sh: DURATION is a whole number, got '$duration'" >&2
+      exit 2
+    fi
+    if [[ ! ${SCRIPT:-false} =~ ^(true|false)$ ]]; then
+      echo "run.sh: SCRIPT is true or false, got '$SCRIPT'" >&2
+      exit 2
+    fi
+    launch="ros2 launch arm_stop_arm arm.launch.py hardware:=$HARDWARE script:=${SCRIPT:-false}"
+    if [[ $duration -gt 0 ]]; then
+      launch="timeout -s INT -k 20 $duration $launch || [ \$? -eq 124 ]"
+    fi
+    script="source $ROS && source /ws/install/setup.bash && $launch"
+    ;;
+  teleop)
+    # The arm runs in the background with its output in a file; the keys go to the node.
+    script="source $ROS && source /ws/install/setup.bash
+ros2 launch arm_stop_arm arm.launch.py hardware:=$HARDWARE teleop:=true \
+  >/ws/home/teleop-launch.log 2>&1 </dev/null &
+arm=\$!
+ros2 run arm_stop_arm keyboard_teleop
+status=\$?
+kill -INT \$arm
+wait \$arm
+exit \$status"
+    ;;
+  arm-test)
+    tests=${TESTS:-.}
+    if [[ ! $tests =~ ^[A-Za-z0-9_.|]+$ ]]; then
+      echo "run.sh: TESTS is a pattern of test names, got '$tests'" >&2
+      exit 2
+    fi
+    script="source $ROS && source /ws/install/setup.bash && cd /ws \
+&& colcon test --packages-select arm_stop_arm --event-handlers console_direct+ \
+  --ctest-args -j5 -R '$tests' \
+; colcon test-result --test-result-base build/arm_stop_arm --verbose"
+    ;;
   *)
-    echo "usage: docker/run.sh [shell|build|check|format|run]" >&2
+    echo "usage: docker/run.sh [shell|build|check|format|run|arm|teleop|arm-test]" >&2
     exit 2
     ;;
 esac

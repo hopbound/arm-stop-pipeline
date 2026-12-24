@@ -4,7 +4,7 @@
 #
 # Run one task of this repository in the container, as your own uid (no root needed).
 #
-#   docker/run.sh [shell|build|check|format|run|arm|teleop|arm-test]
+#   docker/run.sh [shell|build|check|format|run|arm|teleop|arm-test|core-build|core-unit|core-shell]
 #                                                (the Makefile calls it; default: shell)
 #
 # The repository is mounted read-only at /ws/src/arm-stop-pipeline; `format` alone mounts it
@@ -12,11 +12,13 @@
 # outside the repository, in $ARM_STOP_WS (default ~/.cache/arm-stop-pipeline/ws), mounted
 # at /ws. `run` writes its trace under $TRACE_DIR (default $ARM_STOP_WS/traces), mounted at
 # /traces. `build` imports deps.repos into the workspace's src/, never into the repository.
+# The core-* tasks run in the safety core's own image (docker/core), workspace /ws/core.
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 TASK=${1:-shell}
 IMAGE=${ARM_STOP_IMAGE:-arm-stop-pipeline:jazzy}
+CORE_IMAGE=${ARM_STOP_CORE_IMAGE:-arm-stop-pipeline-core:jazzy}
 WS=${ARM_STOP_WS:-$HOME/.cache/arm-stop-pipeline/ws}
 SRC=/ws/src/arm-stop-pipeline
 ROS=/opt/ros/jazzy/setup.bash
@@ -124,8 +126,20 @@ exit \$status"
   --ctest-args -j5 -R '$tests' \
 ; colcon test-result --test-result-base build/arm_stop_arm --verbose"
     ;;
+  core-build)
+    IMAGE=$CORE_IMAGE
+    script="$SRC/arm_stop_core/build.sh sources && $SRC/arm_stop_core/build.sh firmware"
+    ;;
+  core-unit)
+    IMAGE=$CORE_IMAGE
+    script="$SRC/arm_stop_core/build.sh sources && $SRC/arm_stop_core/build.sh unit"
+    ;;
+  core-shell)
+    IMAGE=$CORE_IMAGE
+    script="exec bash"
+    ;;
   *)
-    echo "usage: docker/run.sh [shell|build|check|format|run|arm|teleop|arm-test]" >&2
+    echo "usage: docker/run.sh [shell|build|check|format|run|arm|teleop|arm-test|core-build|core-unit|core-shell]" >&2
     exit 2
     ;;
 esac

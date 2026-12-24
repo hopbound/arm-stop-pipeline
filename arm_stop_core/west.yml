@@ -1,0 +1,134 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Lei Zhou
+#
+# Every source the firmware is built from, by commit. `make core-build` copies this file into the
+# workspace (outside the repository) and runs west there. The micro-ROS module would clone the
+# sources below by branch; it finds them in place instead.
+manifest:
+  projects:
+    - name: zephyr
+      url: https://github.com/zephyrproject-rtos/zephyr
+      revision: 7823374e872145b5bd018bfe447839eb36042611 # v4.1.0
+      clone-depth: 1
+      import:
+        name-allowlist:
+          - cmsis
+          - cmsis_6
+    - name: micro_ros_zephyr_module
+      url: https://github.com/micro-ROS/micro_ros_zephyr_module
+      revision: 87dbe3a9b9d0fa347772e971d58d123e2296281a # jazzy
+      path: modules/micro_ros
+    - name: ament_cmake
+      url: https://github.com/ament/ament_cmake
+      revision: 76aae4bfa793194acf3fb52a6e2fc15158c91f87 # jazzy
+      path: modules/micro_ros/modules/libmicroros/micro_ros_dev/src/ament_cmake
+    - name: ament_lint
+      url: https://github.com/ament/ament_lint
+      revision: 9121ac787058642730206a52daba614f9c86b0fb # jazzy
+      path: modules/micro_ros/modules/libmicroros/micro_ros_dev/src/ament_lint
+    - name: ament_package
+      url: https://github.com/ament/ament_package
+      revision: ee3c5eda4fbc4df2c7a135d0ac1385e4a53fa0ee # jazzy
+      path: modules/micro_ros/modules/libmicroros/micro_ros_dev/src/ament_package
+    - name: googletest
+      url: https://github.com/ament/googletest
+      revision: 449327bfc17e58db5ce53955b8e250427909a1c8 # jazzy
+      path: modules/micro_ros/modules/libmicroros/micro_ros_dev/src/googletest
+    - name: ament_cmake_ros
+      url: https://github.com/ros2/ament_cmake_ros
+      revision: 5b77a227b940a25be5224d78d37591c8baccd756 # jazzy
+      path: modules/micro_ros/modules/libmicroros/micro_ros_dev/src/ament_cmake_ros
+    - name: ament_index
+      url: https://github.com/ament/ament_index
+      revision: 2ccdcb8fd19a364fc793273b5793459207a440b9 # jazzy
+      path: modules/micro_ros/modules/libmicroros/micro_ros_dev/src/ament_index
+    - name: micro-CDR
+      url: https://github.com/eProsima/micro-CDR
+      revision: ed4fd513a24a53b93d548d342cb7aa0a18716f04 # ros2
+      path: modules/micro_ros/modules/libmicroros/micro_ros_src/src/micro-CDR
+    - name: Micro-XRCE-DDS-Client
+      url: https://github.com/eProsima/Micro-XRCE-DDS-Client
+      revision: 83f129a80770a09aac9e823896ecbf6a0eddf0fc # ros2
+      path: modules/micro_ros/modules/libmicroros/micro_ros_src/src/Micro-XRCE-DDS-Client
+    - name: rcl
+      url: https://github.com/micro-ROS/rcl
+      revision: 0fe75c785806e9c2b415b2ec87e6620d033b00e3 # jazzy
+      path: modules/micro_ros/modules/libmicroros/micro_ros_src/src/rcl
+    - name: rclc
+      url: https://github.com/ros2/rclc
+      revision: 45ef3de567588652c7f05017a91ea29921dd6862 # jazzy
+      path: modules/micro_ros/modules/libmicroros/micro_ros_src/src/rclc
+    - name: rcutils
+      url: https://github.com/micro-ROS/rcutils
+      revision: ca2c40f627076b0d2ff24fa39d76d6579646fab4 # jazzy
+      path: modules/micro_ros/modules/libmicroros/micro_ros_src/src/rcutils
+    - name: micro_ros_msgs
+      url: https://github.com/micro-ROS/micro_ros_msgs
+      revision: b1ef85201e5545d3e07b73f4628bb15836062573 # jazzy
+      path: modules/micro_ros/modules/libmicroros/micro_ros_src/src/micro_ros_msgs
+    - name: rmw-microxrcedds
+      url: https://github.com/micro-ROS/rmw-microxrcedds
+      revision: f739ba3bf5e5fe15008ae4b67e0bf0e08f59b69b # jazzy
+      path: modules/micro_ros/modules/libmicroros/micro_ros_src/src/rmw-microxrcedds
+    - name: rosidl_typesupport
+      url: https://github.com/micro-ROS/rosidl_typesupport
+      revision: 352f208e29f33d7a5e78f4aec38ac0056d9ff23e # jazzy
+      path: modules/micro_ros/modules/libmicroros/micro_ros_src/src/rosidl_typesupport
+    - name: rosidl_typesupport_microxrcedds
+      url: https://github.com/micro-ROS/rosidl_typesupport_microxrcedds
+      revision: 490f6f77a41a3d2322df4bb970cf18111846b692 # jazzy
+      path: modules/micro_ros/modules/libmicroros/micro_ros_src/src/rosidl_typesupport_microxrcedds
+    - name: rosidl
+      url: https://github.com/ros2/rosidl
+      revision: 74d03fe78bcd275d05813bd11477b5e152ab61c7 # jazzy
+      path: modules/micro_ros/modules/libmicroros/micro_ros_src/src/rosidl
+    - name: rosidl_dynamic_typesupport
+      url: https://github.com/ros2/rosidl_dynamic_typesupport
+      revision: cb8c54d12c678daa70410bb0626ed8626f561e45 # jazzy
+      path: modules/micro_ros/modules/libmicroros/micro_ros_src/src/rosidl_dynamic_typesupport
+    - name: rmw
+      url: https://github.com/ros2/rmw
+      revision: 8cb94a87cf3f4049abe2d563af893517bf336930 # jazzy
+      path: modules/micro_ros/modules/libmicroros/micro_ros_src/src/rmw
+    - name: rcl_interfaces
+      url: https://github.com/ros2/rcl_interfaces
+      revision: 7aa3caf43377ea6ad615bc1040832e2c7566bfbe # jazzy
+      path: modules/micro_ros/modules/libmicroros/micro_ros_src/src/rcl_interfaces
+    - name: rosidl_defaults
+      url: https://github.com/ros2/rosidl_defaults
+      revision: 9749b5919add7e5960cd931ec547d45f06bd0025 # jazzy
+      path: modules/micro_ros/modules/libmicroros/micro_ros_src/src/rosidl_defaults
+    - name: unique_identifier_msgs
+      url: https://github.com/ros2/unique_identifier_msgs
+      revision: 901599ee92c2ee949f42a5c5d821c92b3e515d69 # jazzy
+      path: modules/micro_ros/modules/libmicroros/micro_ros_src/src/unique_identifier_msgs
+    - name: common_interfaces
+      url: https://github.com/ros2/common_interfaces
+      revision: a941f14bb318d8d904505ed935ccbb97f24a70a4 # jazzy
+      path: modules/micro_ros/modules/libmicroros/micro_ros_src/src/common_interfaces
+    - name: test_interface_files
+      url: https://github.com/ros2/test_interface_files
+      revision: 1c92e082fe14f90b772d308d113e510ad2c79fb9 # jazzy
+      path: modules/micro_ros/modules/libmicroros/micro_ros_src/src/test_interface_files
+    - name: rmw_implementation
+      url: https://github.com/ros2/rmw_implementation
+      revision: 32cc989ad95a4907a0d8f534496afa59270dcbba # jazzy
+      path: modules/micro_ros/modules/libmicroros/micro_ros_src/src/rmw_implementation
+    - name: rcl_logging
+      url: https://github.com/ros2/rcl_logging
+      revision: 727920c2592be6deb6983f0fe1b57cbc929cbb70 # jazzy
+      path: modules/micro_ros/modules/libmicroros/micro_ros_src/src/rcl_logging
+    - name: ros2_tracing
+      url: https://github.com/ros2/ros2_tracing
+      revision: 702cda41bf0a3a8d02677c04d91916f37df2191b # jazzy
+      path: modules/micro_ros/modules/libmicroros/micro_ros_src/src/ros2_tracing
+    - name: micro_ros_utilities
+      url: https://github.com/micro-ROS/micro_ros_utilities
+      revision: b56850c35142f62c251ffbaeabcacbfe7ecb1d58 # jazzy
+      path: modules/micro_ros/modules/libmicroros/micro_ros_src/src/micro_ros_utilities
+    - name: rosidl_core
+      url: https://github.com/ros2/rosidl_core
+      revision: c6eb22b0e77cf57b19e9c6ffd114a00749404215 # jazzy
+      path: modules/micro_ros/modules/libmicroros/micro_ros_src/src/rosidl_core
+  self:
+    path: manifest

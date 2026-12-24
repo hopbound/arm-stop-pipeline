@@ -10,6 +10,7 @@
 # DURATION. `teleop`: HARDWARE. `arm-test`: TESTS (a pattern of test names; default all).
 
 IMAGE ?= arm-stop-pipeline:jazzy
+CORE_IMAGE ?= arm-stop-pipeline-core:jazzy
 ARM_STOP_WS ?= $(HOME)/.cache/arm-stop-pipeline/ws
 CAMERA_PERIOD_MS ?= 100
 DECISION_PERIOD_MS ?= 100
@@ -23,11 +24,13 @@ TESTS ?= .
 export ARM_STOP_WS CAMERA_PERIOD_MS DECISION_PERIOD_MS SESSION TRACE_DIR DURATION
 export HARDWARE SCRIPT TESTS
 export ARM_STOP_IMAGE := $(IMAGE)
+export ARM_STOP_CORE_IMAGE := $(CORE_IMAGE)
 
-.PHONY: image build check format run arm teleop arm-test shell
+.PHONY: image build check format run arm teleop arm-test core-build core-unit shell core-shell
 
 image:
 	docker build -t $(IMAGE) docker/
+	docker build -t $(CORE_IMAGE) docker/core/
 
 build:
 	docker/run.sh build
@@ -54,5 +57,16 @@ teleop:
 arm-test:
 	docker/run.sh arm-test
 
+# The safety core's firmware, for its QEMU board.
+core-build:
+	docker/run.sh core-build
+
+# The safety core's decisions, tested on the host.
+core-unit:
+	docker/run.sh core-unit
+
 shell:
 	docker/run.sh shell
+
+core-shell:
+	docker/run.sh core-shell

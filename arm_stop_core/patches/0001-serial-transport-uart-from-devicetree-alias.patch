@@ -1,0 +1,13 @@
+diff --git a/modules/libmicroros/microros_transports/serial/microros_transports.c b/modules/libmicroros/microros_transports/serial/microros_transports.c
+index e2eea50..04ee5bb 100644
+--- a/modules/libmicroros/microros_transports/serial/microros_transports.c
++++ b/modules/libmicroros/microros_transports/serial/microros_transports.c
+@@ -24,7 +24,7 @@
+ #include <stdbool.h>
+ 
+ #define RING_BUF_SIZE 2048
+-#define UART_NODE DT_NODELABEL(usart1)
++#define UART_NODE DT_ALIAS(microros_uart)
+ 
+ char uart_in_buffer[RING_BUF_SIZE];
+ char uart_out_buffer[RING_BUF_SIZE];

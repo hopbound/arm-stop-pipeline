@@ -2,9 +2,18 @@
 # Copyright 2026 Lei Zhou
 #
 # Source dependencies, imported by `make build` into $ARM_STOP_WS/src, never into this
-# repository. Of ros2_so_arm only so_arm101_description and so_arm_utils are built.
+# repository. Of ros2_so_arm only so_arm101_description and so_arm_utils are built. The micro-ROS
+# Agent has no Jazzy binary release; its build fetches Micro-XRCE-DDS-Agent v2.4.3 and spdlog.
 repositories:
   ros2_so_arm:
     type: git
     url: https://github.com/ros-physical-ai/ros2_so_arm.git
     version: e166df9d51f43b24da9b99047c6c51c306bda74f
+  micro_ros_agent:
+    type: git
+    url: https://github.com/micro-ROS/micro-ROS-Agent.git
+    version: 81c801d913ee5a763f200cf26a39b860a2c491e5 # jazzy
+  micro_ros_msgs:
+    type: git
+    url: https://github.com/micro-ROS/micro_ros_msgs.git
+    version: b1ef85201e5545d3e07b73f4628bb15836062573 # jazzy

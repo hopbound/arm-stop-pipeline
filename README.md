@@ -6,7 +6,13 @@ Copyright 2026 Lei Zhou
 # arm-stop-pipeline
 
 A small ROS 2 (Jazzy) pipeline that stands in for a robot arm's stop path, traced with
-[ros2_tracing](https://github.com/ros2/ros2_tracing) (LTTng userspace events).
+[ros2_tracing](https://github.com/ros2/ros2_tracing) (LTTng userspace events), and a simulated
+SO-101 arm behind ros2_control. The two are not connected yet.
+
+- `arm_stop_chain`: the traced chain, camera to stop decision.
+- `arm_stop_arm`: the arm, on mock hardware or in Gazebo.
+
+## The chain
 
 ```
  camera_node              detector_node              decision_node
@@ -26,6 +32,9 @@ Everything runs in a container (ROS 2 Jazzy on Ubuntu 24.04), as your own uid, t
 make image                           # docker build of docker/Dockerfile
 make build                           # colcon build, outside this repository
 make run DURATION=10                 # the traced chain for 10 s (DURATION=0: until Ctrl-C)
+make arm HARDWARE=gazebo SCRIPT=true # the simulated arm runs a scripted trajectory
+make teleop HARDWARE=mock            # the simulated arm, moved with the keyboard
+make arm-test                        # the arm's launch tests, mock and gazebo
 make check                           # every check of docs/CODING_STANDARD.md
 make format                          # apply clang-format and ruff format
 make shell                           # interactive shell in the container
@@ -54,6 +63,30 @@ the pre-commit hook that runs it with `git config core.hooksPath .githooks`.
 The middleware is `rmw_fastrtps_cpp` (set in the image). Kernel events are not recorded: the
 container cannot load LTTng's kernel modules.
 
+## The simulated arm
+
+The arm is `so_arm101_description` from ros2_so_arm, unmodified, with that package's own
+controller file (ros2_controllers.yaml). `HARDWARE` selects what stands behind ros2_control:
+
+- `mock` (default): `mock_components`, no physics.
+- `gazebo`: a headless Gazebo server. The controllers stay in `controller_manager`, outside the
+  simulator: the joint state topic hardware interface, `joint_command_relay` and `ros_gz_bridge`
+  carry commands and states over topics.
+
+Every node runs on wall time. `make arm` runs until Ctrl-C, or for `DURATION` seconds;
+`SCRIPT=true` sends the waypoints of `arm_stop_arm/config/trajectory_script.yaml` to the joint
+trajectory controller. `make teleop` uses the forward position controller: 1 to 5 select a
+joint, + and - move it, q quits. `make arm-test` takes `TESTS`, a pattern of test names.
+
+Two limits of the Gazebo mode: its joint servos follow their targets almost exactly, which says
+nothing about how real servos follow; and a joint commanded past its lower position limit can
+stay there until the simulation is restarted.
+
 ## Licence
 
 Apache-2.0 (see `LICENSE`).
+
+## Provenance
+
+Code and documentation in this repository were written with AI assistance and reviewed and committed by the
+author.

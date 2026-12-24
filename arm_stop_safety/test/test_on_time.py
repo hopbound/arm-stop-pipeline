@@ -7,6 +7,7 @@ import unittest
 import core_case
 
 PERIODS = 1000
+LINE_PERIODS = 200  # of the watchdog thread, per overrun line
 
 
 class TestOnTime(unittest.TestCase):
@@ -38,6 +39,9 @@ class TestOnTime(unittest.TestCase):
         self.assertTrue(bench.arm.dds_shared_memory())
         for part in (bench.agent, bench.applier, bench.heartbeat):
             self.assertEqual(part.dds_shared_memory(), set(), part.log.name)
+        # One late wake-up is counted once, not in every period after it.
+        overruns = [event.second for event in core.events("OVR")]
+        self.assertLess(min(overruns), LINE_PERIODS)
         for event in core.events("OVR")[:3]:
             print("overrun line:", event)
 

@@ -146,15 +146,19 @@ typedef struct {
 	uint32_t periods;
 } lateness_t;
 
-static void track_lateness(lateness_t *l, uint64_t now)
+/* `expiries` is above 1 when the thread slept through a period: that wake-up is late by the
+ * oldest of them, and the next one is due after all of them.
+ */
+static void track_lateness(lateness_t *l, uint32_t expiries)
 {
+	const uint64_t now = k_cycle_get_64();
 	const uint64_t late = (now > l->due) ? (now - l->due) : 0U;
 
-	l->due += l->period;
+	l->due += expiries * l->period;
 	l->max = MAX(l->max, late);
 	l->over += (late > l->budget) ? 1U : 0U;
-	l->periods++;
-	if (l->periods == LATENESS_PERIODS) {
+	l->periods += expiries;
+	if (l->periods >= LATENESS_PERIODS) {
 		log_event(EV_OVR, now, l->max, l->over);
 		l->max = 0;
 		l->over = 0;
@@ -204,8 +208,9 @@ static void t1_entry(void *p1, void *p2, void *p3)
 	k_timer_start(&t1_timer, K_MSEC(T1_PERIOD_MS), K_MSEC(T1_PERIOD_MS));
 	lateness.due = k_cycle_get_64() + lateness.period;
 	while (true) {
-		(void)k_timer_status_sync(&t1_timer);
-		track_lateness(&lateness, k_cycle_get_64());
+		const uint32_t expiries = k_timer_status_sync(&t1_timer);
+
+		track_lateness(&lateness, expiries);
 
 		const bool en = run_logic(&cfg);
 

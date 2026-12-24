@@ -26,8 +26,9 @@ A line on UART 1 or 4 that is not exactly a request gets no answer. Clearing a s
 UART 4 only: the main computer, which the core watches, has no way to do it.
 
 Events: `BOOT` (boot id, cycles per second), `HB_RX` (counter), `WD_FIRE` (last counter),
-`STOP_TX`, `ACK_RX`, `CUT_TX` (stop id), `REARM` (the operator's number), `OVR` (each second: the
-watchdog thread's largest lateness in cycles, and its missed periods), `LOST` (lines lost since the
+`STOP_TX`, `ACK_RX`, `CUT_TX` (stop id), `REARM` (the operator's number), `OVR` (every 200 periods
+of the watchdog thread: its largest lateness in cycles, and how many wake-ups were late by more than
+half a period), `LOST` (lines lost since the
 last one; their sequence numbers are skipped).
 
 A stop id is `(boot id << 32) + n`. The boot id is kept through a reset, and starts at 1 again after

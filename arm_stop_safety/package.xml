@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<!--
+SPDX-License-Identifier: Apache-2.0
+Copyright 2026 Lei Zhou
+-->
+<package format="3">
+  <name>arm_stop_safety</name>
+  <version>0.1.0</version>
+  <description>The main computer's side of the safety stop: the zone-clear heartbeat, and the node that applies the safety core's stop to the arm</description>
+  <maintainer email="zlhk100@gmail.com">Lei Zhou</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>controller_manager_msgs</depend>
+  <depend>rcl_interfaces</depend>
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>micro_ros_agent</exec_depend>
+  <test_depend>arm_stop_arm</test_depend>
+  <test_depend>launch_testing_ament_cmake</test_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

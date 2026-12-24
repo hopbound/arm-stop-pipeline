@@ -7,10 +7,13 @@ Copyright 2026 Lei Zhou
 
 A small ROS 2 (Jazzy) pipeline that stands in for a robot arm's stop path, traced with
 [ros2_tracing](https://github.com/ros2/ros2_tracing) (LTTng userspace events), and a simulated
-SO-101 arm behind ros2_control. The two are not connected yet.
+SO-101 arm behind ros2_control, watched by a safety core. The traced chain is not connected to the
+other two yet.
 
 - `arm_stop_chain`: the traced chain, camera to stop decision.
 - `arm_stop_arm`: the arm, on mock hardware or in Gazebo.
+- `arm_stop_core`: the safety core, Zephyr firmware on QEMU.
+- `arm_stop_safety`: the main computer's side of the safety stop.
 
 ## The chain
 
@@ -29,12 +32,15 @@ decision's subscription only caches the latest detection; its timer consumes it 
 Everything runs in a container (ROS 2 Jazzy on Ubuntu 24.04), as your own uid, through `make`:
 
 ```bash
-make image                           # docker build of docker/Dockerfile
+make image                           # both images: docker/ and docker/core/
 make build                           # colcon build, outside this repository
 make run DURATION=10                 # the traced chain for 10 s (DURATION=0: until Ctrl-C)
 make arm HARDWARE=gazebo SCRIPT=true # the simulated arm runs a scripted trajectory
 make teleop HARDWARE=mock            # the simulated arm, moved with the keyboard
 make arm-test                        # the arm's launch tests, mock and gazebo
+make core-build                      # the safety core's firmware
+make core-unit                       # the safety core's transition tests, on the host
+make core-test                       # the safety core on QEMU with the simulated arm
 make check                           # every check of docs/CODING_STANDARD.md
 make format                          # apply clang-format and ruff format
 make shell                           # interactive shell in the container
@@ -48,7 +54,10 @@ inside the repository.
 
 `make build` also imports the pinned source dependencies of `deps.repos` into the workspace's
 `src/`: the SO-101 arm's description from
-[ros2_so_arm](https://github.com/ros-physical-ai/ros2_so_arm).
+[ros2_so_arm](https://github.com/ros-physical-ai/ros2_so_arm), and the
+[micro-ROS Agent](https://github.com/micro-ROS/micro-ROS-Agent) with its messages. The firmware's
+sources are pinned in `arm_stop_core/west.yml`; the first `make core-build` or `make check`
+fetches them. The firmware's image is large: it is built on the Zephyr project's own.
 
 `make run` checks `ros2 run tracetools status` (expect: Tracing enabled), starts an LTTng
 session daemon and launches `arm_stop_chain chain_trace.launch.py`. Its variables:
@@ -81,6 +90,33 @@ joint, + and - move it, q quits. `make arm-test` takes `TESTS`, a pattern of tes
 Two limits of the Gazebo mode: its joint servos follow their targets almost exactly, which says
 nothing about how real servos follow; and a joint commanded past its lower position limit can
 stay there until the simulation is restarted.
+
+## The safety core
+
+```
+ main computer                                         safety core (QEMU)
+ heartbeat_publisher --/safety/zone_clear--> Agent ==UART2==> late? -> stop
+ stop_applier       <--/safety/stop--------- Agent <==UART2==          |
+   deactivates the motion controllers,                                 |
+   waits until the arm stands still                                    |
+                    ---/safety/stop_ack----> Agent ==UART2==> confirmed: power stays on
+                                                              not in time: power off (UART3)
+ operator --------------------------------------------UART4==> clears a stop
+```
+
+`heartbeat_publisher` stands in for the monitor that says the arm's zone is clear. When its
+heartbeat is late, the core publishes a stop; `stop_applier` deactivates the active motion
+controller and acknowledges once every joint has stood still for ten joint states. Without that
+acknowledgement in time the core stops allowing power. A stop stays until the operator clears it at
+the core, and clearing it moves nothing: the operator then activates a controller. States, limits
+and line formats are in [arm_stop_core/README.md](arm_stop_core/README.md).
+
+`ros2 launch arm_stop_safety safety.launch.py device:=<serial device of the core's UART2>` starts
+the main computer's side. Its processes use UDP on the loopback interface and not shared memory: with
+shared memory, a node that joins can hold up a heartbeat longer than the core allows.
+
+This shows a design in simulation. It is not a certified safety function, and nothing timed here is
+a result.
 
 ## Licence
 

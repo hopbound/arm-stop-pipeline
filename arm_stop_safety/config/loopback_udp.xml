@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+SPDX-License-Identifier: Apache-2.0
+Copyright 2026 Lei Zhou
+
+Fast DDS profile of the safety path's processes: UDP on the loopback interface only. Not the
+shared-memory transport: a writer's lock is held while that transport looks for the port of a
+newly discovered reader, and a publish() that waits for the lock can outlast the heartbeat timeout.
+-->
+<dds xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+  <profiles>
+    <transport_descriptors>
+      <transport_descriptor>
+        <transport_id>loopback_udp</transport_id>
+        <type>UDPv4</type>
+        <interfaceWhiteList>
+          <address>127.0.0.1</address>
+        </interfaceWhiteList>
+      </transport_descriptor>
+    </transport_descriptors>
+    <participant profile_name="safety_participant" is_default_profile="true">
+      <rtps>
+        <userTransports>
+          <transport_id>loopback_udp</transport_id>
+        </userTransports>
+        <useBuiltinTransports>false</useBuiltinTransports>
+      </rtps>
+    </participant>
+  </profiles>
+</dds>
